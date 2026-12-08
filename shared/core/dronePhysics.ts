@@ -1,5 +1,5 @@
-import type { Coordinate, Drone, Wind } from '../types';
-import { bearingDeg, haversineKm, round } from './geo';
+import type { Coordinate, Drone, Wind } from '../types.js';
+import { bearingDeg, haversineKm, round } from './geo.js';
 
 /** Additional energy draw per kilogram of payload (fraction of baseline). */
 const PAYLOAD_ENERGY_FACTOR = 0.08;

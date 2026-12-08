@@ -1,7 +1,7 @@
-import type { Coordinate, Drone, RoadNode, Truck, Wind } from '../types';
-import { planFlight, type FlightPlan } from './dronePhysics';
-import { haversineKm, round } from './geo';
-import { findRoute, type RoadGraph, type RouteResult } from './routing';
+import type { Coordinate, Drone, RoadNode, Truck, Wind } from '../types.js';
+import { planFlight, type FlightPlan } from './dronePhysics.js';
+import { haversineKm, round } from './geo.js';
+import { findRoute, type RoadGraph, type RouteResult } from './routing.js';
 
 /** Minutes to unload, arm and launch the drone once the truck reaches the handoff node. */
 export const LAUNCH_PREP_MIN = 4;

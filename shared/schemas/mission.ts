@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MAX_NOTE_LENGTH } from '../constants';
-import { MedicalKitSchema, ScenarioIdSchema } from './scenario';
+import { MAX_NOTE_LENGTH } from '../constants.js';
+import { MedicalKitSchema, ScenarioIdSchema } from './scenario.js';
 
 /** Live what-if adjustments the operator can apply from the map. */
 export const OverridesSchema = z

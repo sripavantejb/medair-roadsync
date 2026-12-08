@@ -1,5 +1,5 @@
-import { getHandlers } from '../server/handler';
-import type { VercelRequest, VercelResponse } from './_lib/vercel';
+import { getHandlers } from '../server/handler.js';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 
 /** Vercel function: GET /api/health. */
 export default function handler(req: VercelRequest, res: VercelResponse): void {

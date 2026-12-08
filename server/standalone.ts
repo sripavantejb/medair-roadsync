@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
-import { getHandlers } from './handler';
-import { handleApiRequest } from './http';
-import { SECURITY_HEADERS } from './security';
+import { getHandlers } from './handler.js';
+import { handleApiRequest } from './http.js';
+import { SECURITY_HEADERS } from './security.js';
 
 const PORT = Number(process.env.PORT ?? '8080');
 const DIST_DIR = join(process.cwd(), 'dist');

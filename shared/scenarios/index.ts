@@ -1,5 +1,5 @@
-import type { Drone, MedicalKit, Overrides, Scenario, ScenarioId, Truck } from '../types';
-import { FLOOD_ZONES, MONSOON_EDGES, RECEDING_EDGES, REGION_NODES, buildEdges } from './region';
+import type { Drone, MedicalKit, Overrides, Scenario, ScenarioId, Truck } from '../types.js';
+import { FLOOD_ZONES, MONSOON_EDGES, RECEDING_EDGES, REGION_NODES, buildEdges } from './region.js';
 
 const TRUCK: Truck = { id: 'TRK-07', speedKmh: 40, maxWadingDepthM: 0.5, maxPayloadKg: 800 };
 

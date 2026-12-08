@@ -1,12 +1,12 @@
-import { allocateKits } from '../../shared/core/allocation';
-import { isEdgePassable, findRoute } from '../../shared/core/routing';
+import { allocateKits } from '../../shared/core/allocation.js';
+import { isEdgePassable, findRoute } from '../../shared/core/routing.js';
 import {
   orderStops,
   selectRendezvous,
   truckDirect,
   type RendezvousPlan,
-} from '../../shared/core/rendezvous';
-import type { Allocation, MedicalKit, Scenario } from '../../shared/types';
+} from '../../shared/core/rendezvous.js';
+import type { Allocation, MedicalKit, Scenario } from '../../shared/types.js';
 
 /** Inputs shared by every agent tool: the resolved scenario and operator road blockages. */
 interface SwarmContext {

@@ -1,5 +1,5 @@
-import { haversineKm, round } from '../core/geo';
-import type { RoadEdge, RoadNode } from '../types';
+import { haversineKm, round } from '../core/geo.js';
+import type { RoadEdge, RoadNode } from '../types.js';
 
 /** Ratio of road length to great-circle distance (roads wind around terrain). */
 const ROAD_TORTUOSITY = 1.3;

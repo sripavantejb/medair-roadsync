@@ -1,6 +1,6 @@
-import type { RoadEdge, RoadNode, Truck } from '../types';
-import { haversineKm, round } from './geo';
-import { MinHeap } from './minHeap';
+import type { RoadEdge, RoadNode, Truck } from '../types.js';
+import { haversineKm, round } from './geo.js';
+import { MinHeap } from './minHeap.js';
 
 /** Extra cost multiplier applied per unit of (flood depth / truck wading limit). */
 const FLOOD_COST_PENALTY = 2;

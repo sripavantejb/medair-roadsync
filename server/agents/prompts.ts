@@ -1,5 +1,5 @@
 import type { FunctionDeclaration } from '@google/genai';
-import type { AgentName } from '../../shared/types';
+import type { AgentName } from '../../shared/types.js';
 
 export interface AgentSpec {
   name: AgentName;

@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { round } from '../../shared/core/geo';
-import { MissionManifestSchema } from '../../shared/schemas/mission';
-import { resolveScenario } from '../../shared/scenarios';
+import { round } from '../../shared/core/geo.js';
+import { MissionManifestSchema } from '../../shared/schemas/mission.js';
+import { resolveScenario } from '../../shared/scenarios/index.js';
 import type {
   AgentTraceStep,
   DispatchRequest,
   DroneLeg,
   MissionManifest,
-} from '../../shared/types';
-import { wrapUntrusted } from '../security';
-import { runAgentLoop, type AgentLoopResult } from './agentLoop';
-import type { ModelClient, ModelSettings } from './gemini';
+} from '../../shared/types.js';
+import { wrapUntrusted } from '../security.js';
+import { runAgentLoop, type AgentLoopResult } from './agentLoop.js';
+import type { ModelClient, ModelSettings } from './gemini.js';
 import {
   buildBriefing,
   brokerSummary,
@@ -18,15 +18,15 @@ import {
   fleetSummary,
   weatherSummary,
   type StepSummary,
-} from './narrative';
-import { AGENT_SPECS, type AgentSpec } from './prompts';
+} from './narrative.js';
+import { AGENT_SPECS, type AgentSpec } from './prompts.js';
 import {
   assessWeather,
   brokerKits,
   coordinateRendezvous,
   planFleet,
   type CoordinationResult,
-} from './tools';
+} from './tools.js';
 
 interface SwarmDeps {
   client: ModelClient | null;

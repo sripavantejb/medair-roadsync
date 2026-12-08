@@ -1,6 +1,6 @@
-import { getHandlers } from '../server/handler';
-import { clientIpFrom } from '../server/security';
-import { header, type VercelRequest, type VercelResponse } from './_lib/vercel';
+import { getHandlers } from '../server/handler.js';
+import { clientIpFrom } from '../server/security.js';
+import { header, type VercelRequest, type VercelResponse } from './_lib/vercel.js';
 
 function bodyOf(req: VercelRequest): { body: unknown; bytes: number } | null {
   try {

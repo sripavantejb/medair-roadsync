@@ -1,11 +1,11 @@
 import type { Content } from '@google/genai';
-import { generateWithFallback, type ModelClient, type ModelSettings } from './gemini';
+import { generateWithFallback, type ModelClient, type ModelSettings } from './gemini.js';
 import {
   buildSystemInstruction,
   buildUserPrompt,
   toolDeclaration,
   type AgentSpec,
-} from './prompts';
+} from './prompts.js';
 
 /** Hard upper bound on model turns per agent. */
 export const MAX_AGENT_TURNS = 5;

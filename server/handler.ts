@@ -1,9 +1,9 @@
-import { DispatchRequestSchema } from '../shared/schemas/mission';
-import type { HealthResponse, MissionManifest } from '../shared/types';
-import { createGeminiClient, type ModelClient } from './agents/gemini';
-import { runSwarm } from './agents/orchestrator';
-import { createCache, type BoundedCache } from './cache';
-import { readConfig, type ServerConfig } from './config';
+import { DispatchRequestSchema } from '../shared/schemas/mission.js';
+import type { HealthResponse, MissionManifest } from '../shared/types.js';
+import { createGeminiClient, type ModelClient } from './agents/gemini.js';
+import { runSwarm } from './agents/orchestrator.js';
+import { createCache, type BoundedCache } from './cache.js';
+import { readConfig, type ServerConfig } from './config.js';
 import {
   createRateLimiter,
   isSameOrigin,
@@ -11,7 +11,7 @@ import {
   newRequestId,
   sanitizedError,
   type RateLimiter,
-} from './security';
+} from './security.js';
 
 const APP_VERSION = '1.0.0';
 

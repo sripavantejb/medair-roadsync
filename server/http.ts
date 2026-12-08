@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Handlers } from './handler';
-import { MAX_BODY_BYTES, SECURITY_HEADERS, clientIpFrom } from './security';
+import type { Handlers } from './handler.js';
+import { MAX_BODY_BYTES, SECURITY_HEADERS, clientIpFrom } from './security.js';
 
 /** Oversized bodies are drained up to this multiple of the cap, then the socket is dropped. */
 const DRAIN_FACTOR = 16;

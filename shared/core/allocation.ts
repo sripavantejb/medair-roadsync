@@ -1,5 +1,5 @@
-import type { Allocation, MedicalKit } from '../types';
-import { round } from './geo';
+import type { Allocation, MedicalKit } from '../types.js';
+import { round } from './geo.js';
 
 /** Weight resolution of the knapsack in kilograms (0.1 kg ⇒ exact for one-decimal weights). */
 const WEIGHT_STEP_KG = 0.1;

@@ -1,5 +1,5 @@
-import type { Allocation, Scenario } from '../../shared/types';
-import type { CoordinationResult, FleetStatus, WeatherAssessment } from './tools';
+import type { Allocation, Scenario } from '../../shared/types.js';
+import type { CoordinationResult, FleetStatus, WeatherAssessment } from './tools.js';
 
 type Status = 'ok' | 'warning' | 'error';
 

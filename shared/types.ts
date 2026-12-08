@@ -8,7 +8,7 @@ import type {
   HealthResponseSchema,
   MissionManifestSchema,
   OverridesSchema,
-} from './schemas/mission';
+} from './schemas/mission.js';
 import type {
   CoordinateSchema,
   DroneSchema,
@@ -19,7 +19,7 @@ import type {
   ScenarioSchema,
   TruckSchema,
   WindSchema,
-} from './schemas/scenario';
+} from './schemas/scenario.js';
 
 export type Coordinate = z.infer<typeof CoordinateSchema>;
 export type RoadNode = z.infer<typeof RoadNodeSchema>;

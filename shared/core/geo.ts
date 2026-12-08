@@ -1,4 +1,4 @@
-import type { Coordinate } from '../types';
+import type { Coordinate } from '../types.js';
 
 const EARTH_RADIUS_KM = 6371.0088;
 const toRad = (deg: number): number => (deg * Math.PI) / 180;

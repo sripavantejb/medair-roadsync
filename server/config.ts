@@ -1,4 +1,4 @@
-import type { ModelSettings } from './agents/gemini';
+import type { ModelSettings } from './agents/gemini.js';
 
 export interface ServerConfig {
   apiKey: string | null;
