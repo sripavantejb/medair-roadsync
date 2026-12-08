@@ -20,7 +20,7 @@ export const DispatchRequestSchema = z
   })
   .strict();
 
-export const ExecutionModeSchema = z.enum(['gemini', 'fallback', 'demo', 'cached']);
+const ExecutionModeSchema = z.enum(['gemini', 'fallback', 'demo', 'cached']);
 
 export const AgentNameSchema = z.enum([
   'Surface & Aloft Weather Agent',
@@ -41,7 +41,7 @@ export const AgentTraceStepSchema = z.object({
   tokens: z.object({ input: z.number().int().min(0), output: z.number().int().min(0) }),
 });
 
-export const TruckLegSchema = z.object({
+const TruckLegSchema = z.object({
   path: z.array(z.string()).min(1),
   km: z.number().min(0),
   etaMin: z.number().min(0),

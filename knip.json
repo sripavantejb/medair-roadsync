@@ -1,15 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": [
-    "src/main.tsx",
-    "api/dispatch.ts",
-    "api/health.ts",
-    "server/standalone.ts",
-    "scripts/smoke.mjs",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "tests/**/*.test.{ts,tsx}"
-  ],
+  "entry": ["src/main.tsx", "api/dispatch.ts", "api/health.ts", "tests/**/*.test.{ts,tsx}"],
   "project": [
     "src/**/*.{ts,tsx}",
     "server/**/*.ts",
@@ -18,5 +9,5 @@
     "tests/**/*.{ts,tsx}",
     "scripts/**/*.mjs"
   ],
-  "ignoreDependencies": ["tailwindcss", "@tailwindcss/vite", "@vitest/coverage-v8", "axe-core"]
+  "ignoreDependencies": ["tailwindcss", "axe-core"]
 }
