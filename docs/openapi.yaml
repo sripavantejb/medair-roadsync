@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info:
+  title: PromptWars PS 02 API
+  version: 0.1.0
+paths:
+  /healthz:
+    get:
+      summary: Liveness health check
+      responses:
+        '200':
+          description: Service is healthy
+  /api/dispatch:
+    post:
+      summary: Dispatch a scenario prompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scenarioId, prompt]
+              properties:
+                scenarioId:
+                  type: string
+                prompt:
+                  type: string
+      responses:
+        '200':
+          description: Dispatch result
+        '400':
+          description: Invalid request payload
+        '429':
+          description: Rate limit exceeded
