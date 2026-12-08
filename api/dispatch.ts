@@ -1,30 +1,35 @@
-import { handleDispatchRequest } from '../server/handler';
+import { getHandlers } from '../server/handler';
+import { clientIpFrom } from '../server/security';
+import { header, type VercelRequest, type VercelResponse } from './_lib/vercel';
 
-interface VercelRequest {
-  method?: string;
-  body?: unknown;
-  headers: Record<string, string | string[] | undefined>;
+function bodyOf(req: VercelRequest): { body: unknown; bytes: number } | null {
+  try {
+    const body: unknown = req.body ?? {};
+    const declared = Number(header(req, 'content-length'));
+    const bytes = Number.isFinite(declared) ? declared : Buffer.byteLength(JSON.stringify(body));
+    return { body, bytes };
+  } catch {
+    return null;
+  }
 }
 
-interface VercelResponse {
-  status: (code: number) => VercelResponse;
-  json: (body: unknown) => void;
-}
-
-/**
- * Vercel serverless entry point for POST /api/dispatch.
- */
+/** Vercel function: POST /api/dispatch (thin adapter over the framework-agnostic handler). */
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-
-  const forwarded = req.headers['x-forwarded-for'];
-  const clientIp = Array.isArray(forwarded)
-    ? (forwarded[0] ?? 'unknown')
-    : (forwarded?.split(',')[0]?.trim() ?? 'unknown');
-
-  const result = await handleDispatchRequest(req.body ?? {}, clientIp);
+  const parsed = bodyOf(req);
+  if (!parsed) {
+    res.status(400).json({ error: 'Invalid JSON payload' });
+    return;
+  }
+  const result = await getHandlers().dispatch(parsed.body, {
+    ip: clientIpFrom(req.headers['x-forwarded-for'], req.socket?.remoteAddress ?? 'unknown'),
+    bodyBytes: parsed.bytes,
+    origin: header(req, 'origin'),
+    host: header(req, 'x-forwarded-host') ?? header(req, 'host'),
+  });
   res.status(result.status).json(result.body);
 }

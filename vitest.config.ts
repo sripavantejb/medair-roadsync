@@ -9,13 +9,14 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'lcov'],
+      reporter: ['text', 'text-summary', 'lcov'],
       include: ['shared/**/*.ts', 'server/**/*.ts', 'src/**/*.{ts,tsx}', 'api/**/*.ts'],
       exclude: ['src/main.tsx', 'server/standalone.ts', '**/*.d.ts'],
       thresholds: {
-        lines: 85,
-        functions: 85,
-        statements: 85,
+        lines: 90,
+        functions: 90,
+        branches: 90,
+        statements: 90,
       },
     },
   },

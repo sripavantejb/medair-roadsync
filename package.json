@@ -1,8 +1,12 @@
 {
-  "name": "promptwars-ps02",
-  "version": "0.1.0",
+  "name": "medair-roadsync",
+  "version": "1.0.0",
   "private": true,
+  "description": "MedAir & RoadSync: multi-agent flood-response logistics swarm (PromptWars PS 02).",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -11,8 +15,9 @@
     "deadcode": "knip",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "check": "npm run lint && npx tsc --noEmit && npm run deadcode && npm run test",
-    "start": "tsx server/standalone.ts"
+    "check": "npm run lint && npx tsc --noEmit && npm run format:check && npm run deadcode && npm run coverage",
+    "start": "tsx server/standalone.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.8.0",

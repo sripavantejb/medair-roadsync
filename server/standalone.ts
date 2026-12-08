@@ -1,7 +1,9 @@
-import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import { handleDispatchRequest, handleHealthzRequest } from './handler';
+import { createServer } from 'node:http';
+import { extname, join, normalize, sep } from 'node:path';
+import { getHandlers } from './handler';
+import { handleApiRequest } from './http';
+import { SECURITY_HEADERS } from './security';
 
 const PORT = Number(process.env.PORT ?? '8080');
 const DIST_DIR = join(process.cwd(), 'dist');
@@ -12,63 +14,35 @@ const MIME_TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
-  '.png': 'image/png',
 };
 
 const server = createServer((req, res) => {
   void (async () => {
-    const urlPath = (req.url ?? '/').split('?')[0] ?? '/';
-
-    if (req.method === 'GET' && urlPath === '/healthz') {
-      const health = handleHealthzRequest();
-      res.writeHead(health.status, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(health.body));
-      return;
-    }
-
-    if (req.method === 'POST' && urlPath === '/api/dispatch') {
-      const chunks: Buffer[] = [];
-      for await (const chunk of req) {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
-      }
-      let parsed: unknown;
-      try {
-        const raw = Buffer.concat(chunks).toString('utf8');
-        parsed = raw.length > 0 ? JSON.parse(raw) : {};
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+    try {
+      if (await handleApiRequest(req, res, getHandlers())) return;
+      const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/');
+      const relative = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+      const filePath = normalize(join(DIST_DIR, relative));
+      if (!filePath.startsWith(DIST_DIR + sep)) {
+        res.writeHead(403, SECURITY_HEADERS).end('Forbidden');
         return;
       }
-
-      const clientIp = req.socket.remoteAddress ?? '127.0.0.1';
-      const result = await handleDispatchRequest(parsed, clientIp);
-      res.writeHead(result.status, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(result.body));
-      return;
-    }
-
-    const relativePath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-    const safePath = normalize(join(DIST_DIR, relativePath));
-    if (!safePath.startsWith(DIST_DIR)) {
-      res.writeHead(403, { 'Content-Type': 'text/plain' });
-      res.end('Forbidden');
-      return;
-    }
-
-    try {
-      const content = await readFile(safePath);
-      const contentType = MIME_TYPES[extname(safePath)] ?? 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': contentType });
+      const isAsset = filePath.includes(`${sep}assets${sep}`);
+      const content = await readFile(filePath).catch(() => readFile(join(DIST_DIR, 'index.html')));
+      const type = MIME_TYPES[extname(filePath)] ?? 'text/html; charset=utf-8';
+      res.writeHead(200, {
+        ...SECURITY_HEADERS,
+        'Content-Type': type,
+        'Cache-Control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
+      });
       res.end(content);
     } catch {
-      const indexHtml = await readFile(join(DIST_DIR, 'index.html'));
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(indexHtml);
+      if (!res.headersSent) res.writeHead(500, SECURITY_HEADERS);
+      res.end();
     }
   })();
 });
 
 server.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
+  console.log(`MedAir & RoadSync listening on port ${PORT}`);
 });

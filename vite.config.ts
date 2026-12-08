@@ -1,64 +1,36 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import type { Handlers } from './server/handler';
+import type { handleApiRequest } from './server/http';
 
-interface ServerHandlerModule {
-  handleHealthzRequest: () => { status: number; body: unknown };
-  handleDispatchRequest: (
-    rawBody: unknown,
-    clientIp: string,
-  ) => Promise<{ status: number; body: unknown }>;
+interface ApiModules {
+  handler: { getHandlers: () => Handlers };
+  http: { handleApiRequest: typeof handleApiRequest };
 }
 
+/** Serves /api/* from the same framework-agnostic handlers during `vite dev`. */
 function localApiPlugin(): Plugin {
   return {
-    name: 'local-api-middleware',
+    name: 'medair-local-api',
     configureServer(server) {
-      server.middlewares.use('/healthz', (req, res, next) => {
-        if (req.method !== 'GET') {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url?.startsWith('/api/') && !req.url?.startsWith('/healthz')) {
           next();
           return;
         }
         void (async () => {
-          const mod = (await server.ssrLoadModule('/server/handler.ts')) as ServerHandlerModule;
-          const result = mod.handleHealthzRequest();
-          res.statusCode = result.status;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify(result.body));
-        })();
-      });
-
-      server.middlewares.use('/api/dispatch', (req, res, next) => {
-        if (req.method !== 'POST') {
-          next();
-          return;
-        }
-        const chunks: Buffer[] = [];
-        req.on('data', (chunk: Buffer) => {
-          chunks.push(chunk);
-        });
-        req.on('end', () => {
-          void (async () => {
-            const rawBody = Buffer.concat(chunks).toString('utf8');
-            let parsed: unknown = {};
-            if (rawBody.length > 0) {
-              try {
-                parsed = JSON.parse(rawBody);
-              } catch {
-                res.statusCode = 400;
-                res.setHeader('Content-Type', 'application/json');
-                res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-                return;
-              }
-            }
-            const mod = (await server.ssrLoadModule('/server/handler.ts')) as ServerHandlerModule;
-            const clientIp = req.socket.remoteAddress ?? '127.0.0.1';
-            const result = await mod.handleDispatchRequest(parsed, clientIp);
-            res.statusCode = result.status;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify(result.body));
-          })();
-        });
+          const modules: ApiModules = {
+            handler: (await server.ssrLoadModule('/server/handler.ts')) as ApiModules['handler'],
+            http: (await server.ssrLoadModule('/server/http.ts')) as ApiModules['http'],
+          };
+          const handled = await modules.http.handleApiRequest(
+            req,
+            res,
+            modules.handler.getHandlers(),
+          );
+          if (!handled) next();
+        })().catch(next);
       });
     },
   };
@@ -66,7 +38,6 @@ function localApiPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), localApiPlugin()],
-  server: {
-    port: 5173,
-  },
+  server: { port: 5173 },
+  build: { target: 'es2022', sourcemap: false },
 });
