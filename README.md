@@ -10,7 +10,7 @@ During a monsoon flood, roads go under water and clinics are cut off. MedAir & R
 
 A four-agent Gemini swarm explains each decision. Every number comes from deterministic TypeScript engines, never from the LLM.
 
-**Live demo:** `https://<your-deployment-url>` _(placeholder: replace after deploying)_
+**Live demo:** <https://medair-roadsync.vercel.app/> (smoke test: 8/8 checks passing)
 
 ## Features
 
@@ -96,7 +96,7 @@ npm run smoke -- http://127.0.0.1:8080
 - **Google Cloud Run:** `gcloud run deploy medair-roadsync --source . --set-env-vars GEMINI_API_KEY=...` (uses the `Dockerfile` and listens on `$PORT`).
 - **Vercel:** import the repo (framework: Vite). The functions are `api/dispatch.ts` and `api/health.ts`. Set `GEMINI_API_KEY` in Project → Environment Variables.
 
-After deploying, run `node scripts/smoke.mjs <live-url>` and replace the live-demo placeholder above.
+Verify any deployment with `node scripts/smoke.mjs <url>`; it checks health, security headers, a demo dispatch and input validation.
 
 ## Project layout
 
