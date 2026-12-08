@@ -39,7 +39,6 @@ export function createGeminiClient(apiKey: string): ModelClient {
           tools: [{ functionDeclarations: tools }],
           temperature: 0.2,
           maxOutputTokens: 256,
-          thinkingConfig: { thinkingBudget: 0 },
           abortSignal: signal,
         },
       });

@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
+    // Full-page axe scans of the chart are slow under V8 coverage instrumentation.
+    testTimeout: 15_000,
     include: ['tests/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',

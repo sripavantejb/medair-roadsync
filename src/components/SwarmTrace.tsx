@@ -11,32 +11,40 @@ const MODE_LABEL: Record<AgentTraceStep['mode'], string> = {
   cached: 'Cached',
 };
 
-/** Ordered execution trace of the four swarm agents. */
+/** Ordered execution trace of the four swarm agents, drawn as a timeline. */
 export function SwarmTrace({ trace }: SwarmTraceProps) {
   if (trace.length === 0) {
-    return <p className="muted text-sm">Dispatch a mission to see the agent trace.</p>;
+    return <p className="muted text-sm">Dispatch a mission to see each agent's reasoning here.</p>;
   }
   return (
-    <ol className="grid gap-3">
+    <ol className="timeline">
       {trace.map((step, i) => (
-        <li
-          key={step.agent}
-          className="rounded-lg border p-3"
-          style={{ borderColor: 'var(--border)' }}
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">
-              {i + 1}. {step.agent}
-            </span>
-            <span className={`badge tone-${step.status}`}>{step.status}</span>
-            <span className="badge tone-accent">{MODE_LABEL[step.mode]}</span>
+        <li key={step.agent} className="timeline-step">
+          <span className={`timeline-node tone-${step.status}`} aria-hidden="true">
+            {i + 1}
+          </span>
+          <div className="min-w-0 pt-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-bold">
+                <span className="sr-only">{i + 1}. </span>
+                {step.agent}
+              </span>
+              <span className={`pill tone-${step.status}`}>{step.status}</span>
+              <span className="pill tone-accent">{MODE_LABEL[step.mode]}</span>
+            </div>
+            <p className="mt-1 text-[0.92rem] leading-relaxed">{step.summary}</p>
+            {step.note && (
+              <p className="serif-voice muted mt-1 text-[0.92rem] italic">“{step.note}”</p>
+            )}
+            <p className="muted mt-1.5 text-xs">
+              <code>{step.tool}</code>
+              <span aria-hidden="true"> </span>
+              <span className="ml-2">{step.durationMs} ms</span>
+              <span className="ml-2">
+                {step.tokens.input} in / {step.tokens.output} out tokens
+              </span>
+            </p>
           </div>
-          <p className="muted mt-1 font-mono text-xs">
-            tool <code>{step.tool}</code> · {step.durationMs} ms · tokens {step.tokens.input}/
-            {step.tokens.output}
-          </p>
-          <p className="mt-1 text-sm">{step.summary}</p>
-          {step.note && <p className="muted mt-1 text-sm italic">“{step.note}”</p>}
         </li>
       ))}
     </ol>

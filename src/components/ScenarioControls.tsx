@@ -17,6 +17,11 @@ interface ScenarioControlsProps {
   onDispatch: () => void;
 }
 
+const MODE_LABEL: Record<DispatchMode, string> = {
+  demo: 'Demo (deterministic)',
+  live: 'Live AI (Gemini)',
+};
+
 /** Scenario presets, operator crisis note and Demo / Live AI toggle. */
 export function ScenarioControls(props: ScenarioControlsProps) {
   const submit = (event: FormEvent) => {
@@ -24,22 +29,24 @@ export function ScenarioControls(props: ScenarioControlsProps) {
     props.onDispatch();
   };
   return (
-    <form onSubmit={submit} className="grid gap-4" aria-label="Mission dispatch">
+    <form onSubmit={submit} className="grid gap-6" aria-label="Mission dispatch">
       <fieldset>
-        <legend className="mb-2 font-semibold">Crisis scenario</legend>
+        <legend className="field-label">Crisis scenario</legend>
         <div className="grid gap-2">
           {SCENARIOS.map((s) => (
-            <label key={s.id} className="panel flex cursor-pointer gap-3 !p-3">
+            <label key={s.id} className="choice">
               <input
                 type="radio"
                 name="scenario"
                 value={s.id}
+                className="sr-only-input"
                 checked={props.scenarioId === s.id}
                 onChange={() => props.onScenarioChange(s.id)}
               />
+              <span className="choice-mark" aria-hidden="true" />
               <span>
-                <span className="block font-semibold">{s.title}</span>
-                <span className="muted block text-sm">{s.summary}</span>
+                <span className="block font-semibold leading-snug">{s.title}</span>
+                <span className="muted mt-0.5 block text-[0.83rem] leading-snug">{s.summary}</span>
               </span>
             </label>
           ))}
@@ -47,7 +54,7 @@ export function ScenarioControls(props: ScenarioControlsProps) {
       </fieldset>
 
       <div>
-        <label htmlFor="operator-note" className="mb-1 block font-semibold">
+        <label htmlFor="operator-note" className="field-label">
           Operator crisis note
         </label>
         <textarea
@@ -56,39 +63,43 @@ export function ScenarioControls(props: ScenarioControlsProps) {
           rows={3}
           maxLength={MAX_NOTE_LENGTH}
           value={props.note}
+          placeholder="e.g. Bridge at River Crossing reported unstable"
           aria-describedby="note-help"
           onChange={(e) => props.onNoteChange(e.target.value)}
         />
-        <p id="note-help" className="muted text-xs">
-          Treated as untrusted context; it never changes computed routes or payloads.{' '}
-          {props.note.length}/{MAX_NOTE_LENGTH} characters.
+        <p id="note-help" className="muted mt-1.5 text-xs leading-relaxed">
+          Passed to the agents as context only; it never changes routes or payloads.{' '}
+          <span className="whitespace-nowrap">
+            {props.note.length}/{MAX_NOTE_LENGTH} characters.
+          </span>
         </p>
       </div>
 
       <fieldset>
-        <legend className="mb-2 font-semibold">Execution mode</legend>
-        <div className="flex flex-wrap gap-4">
+        <legend className="field-label">Execution mode</legend>
+        <div className="segmented">
           {(['demo', 'live'] as const).map((m) => (
-            <label key={m} className="flex items-center gap-2">
+            <label key={m} className="segment">
               <input
                 type="radio"
                 name="mode"
                 value={m}
+                className="sr-only-input"
                 checked={props.mode === m}
                 onChange={() => props.onModeChange(m)}
               />
-              {m === 'demo' ? 'Demo (deterministic)' : 'Live AI (Gemini)'}
+              {MODE_LABEL[m]}
             </label>
           ))}
         </div>
         {!props.liveAvailable && (
-          <p className="muted mt-1 text-xs">
+          <p className="muted mt-1.5 text-xs leading-relaxed">
             No server API key configured: Live AI runs in Demo Mode.
           </p>
         )}
       </fieldset>
 
-      <button type="submit" className="btn btn-primary justify-center" disabled={props.busy}>
+      <button type="submit" className="btn btn-primary" disabled={props.busy}>
         {props.busy ? 'Dispatching swarm…' : 'Dispatch swarm'}
       </button>
     </form>

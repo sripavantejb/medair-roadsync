@@ -101,7 +101,7 @@ describe('server config', () => {
   it('reads env with safe defaults', () => {
     expect(readConfig({})).toEqual({
       apiKey: null,
-      models: { primary: 'gemini-2.5-flash-lite', fallback: 'gemini-2.5-flash', timeoutMs: 8000 },
+      models: { primary: 'gemini-3.5-flash-lite', fallback: 'gemini-3.5-flash', timeoutMs: 15000 },
     });
     const cfg = readConfig({
       GEMINI_API_KEY: ' k ',
@@ -110,6 +110,6 @@ describe('server config', () => {
       GEMINI_TIMEOUT_MS: '500',
     });
     expect(cfg).toEqual({ apiKey: 'k', models: { primary: 'p', fallback: 'f', timeoutMs: 500 } });
-    expect(readConfig({ GEMINI_TIMEOUT_MS: 'abc' }).models.timeoutMs).toBe(8000);
+    expect(readConfig({ GEMINI_TIMEOUT_MS: 'abc' }).models.timeoutMs).toBe(15000);
   });
 });

@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import type { Handlers } from './server/handler';
 import type { handleApiRequest } from './server/http';
 
@@ -36,8 +36,23 @@ function localApiPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), localApiPlugin()],
-  server: { port: 5173 },
-  build: { target: 'es2022', sourcemap: false },
+/**
+ * Copies server-only GEMINI_* settings from .env / .env.local into process.env for the
+ * dev API. They are never exposed to the client bundle (no VITE_ prefix, no `define`).
+ * Values already set in the real environment win.
+ */
+function loadServerEnv(mode: string): void {
+  const fileEnv = loadEnv(mode, process.cwd(), 'GEMINI_');
+  for (const [key, value] of Object.entries(fileEnv)) {
+    process.env[key] ??= value;
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  loadServerEnv(mode);
+  return {
+    plugins: [react(), tailwindcss(), localApiPlugin()],
+    server: { port: 5173 },
+    build: { target: 'es2022', sourcemap: false },
+  };
 });
